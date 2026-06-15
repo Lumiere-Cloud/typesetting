@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Markdown 公众号排版工具</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif; background: #f5f5f5; height: 100vh; display: flex; flex-direction: column; }
+.header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.header h1 { font-size: 18px; font-weight: 600; color: #333; }
+.header .hint { font-size: 13px; color: #999; margin-left: 12px; }
+.btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; transition: .2s; }
+.btn-copy { background: #07c160; color: #fff; }
+.btn-copy:hover { background: #06ad56; }
+.btn-copy:active { background: #059a4c; }
+.btn-copy.copied { background: #999; }
+.container { display: flex; flex: 1; min-height: 0; padding: 12px; gap: 12px; }
+.panel { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.06); min-width: 0; }
+.panel-title { font-size: 13px; color: #999; padding: 12px 16px 0; flex-shrink: 0; }
+#input { flex: 1; width: 100%; padding: 16px; border: none; outline: none; resize: none; font-size: 15px; line-height: 1.8; font-family: "PingFang SC", "Microsoft YaHei", Consolas, monospace; color: #333; background: transparent; min-height: 0; }
+#input::placeholder { color: #ccc; }
+.preview-wrap { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
+#preview { max-width: 680px; margin: 0 auto; }
+#preview * { max-width: 100%; }
+.toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.75); color: #fff; padding: 12px 28px; border-radius: 8px; font-size: 15px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.toast.show { opacity: 1; }
+@media (max-width: 768px) {
+  .container { flex-direction: column; }
+  .panel { max-height: 50vh; }
+}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div style="display:flex;align-items:center">
+    <h1>公众号排版</h1>
+    <span class="hint">Markdown → 一键粘贴</span>
+  </div>
+  <button class="btn btn-copy" id="copyBtn">复制排版</button>
+</div>
+
+<div class="container">
+  <div class="panel">
+    <div class="panel-title">Markdown</div>
+    <textarea id="input" placeholder="在此输入 Markdown...&#10;&#10;支持：加粗 **文本**  斜体 *文本*&#10;标题 # ~ ######  列表 - 或 1."></textarea>
+  </div>
+  <div class="panel">
+    <div class="panel-title">预览</div>
+    <div class="preview-wrap"><div id="preview"></div></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+<script>
+const input = document.getElementById('input');
+const preview = document.getElementById('preview');
+const copyBtn = document.getElementById('copyBtn');
+const toast = document.getElementById('toast');
+
+const defaultMarkdown = [
+  '# 标题一',
+  '这是正文内容，支持**加粗**和*斜体*。',
+  '',
+  '## 标题二',
+  '- 无序列表项一',
+  '- 无序列表项二',
+  '- 无序列表项三',
+  '',
+  '### 标题三',
+  '1. 有序列表项一',
+  '2. 有序列表项二',
+  '3. 有序列表项三',
+  '',
+  '#### 标题四',
+  '一段普通正文，展示文字排版效果。',
+  '',
+  '##### 标题五',
+  '> 引用文字：这里是引用的内容样式。',
+  '',
+  '###### 标题六',
+  '`行内代码` 和代码块：',
+  '',
+  '```',
+  'console.log("hello");',
+  '```',
+].join('\n');
+
+function applyInlineStyle(html) {
+  const container = document.createElement('div');
+  container.innerHTML = html;
+
+  const defaultFontSize = '16px';
+  const defaultLineHeight = '1.75';
+
+  const styleMap = {
+    h1: 'font-size:24px;font-weight:700;line-height:1.6;margin:24px 0 12px 0;color:#000;',
+    h2: 'font-size:20px;font-weight:700;line-height:1.6;margin:22px 0 10px 0;color:#000;',
+    h3: 'font-size:18px;font-weight:700;line-height:1.6;margin:20px 0 8px 0;color:#000;',
+    h4: 'font-size:16px;font-weight:700;line-height:1.6;margin:18px 0 8px 0;color:#000;',
+    h5: 'font-size:15px;font-weight:700;line-height:1.6;margin:16px 0 6px 0;color:#000;',
+    h6: 'font-size:14px;font-weight:700;line-height:1.6;margin:16px 0 6px 0;color:#000;',
+    p: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;color:#000;`,
+    ul: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;padding-left:2em;color:#000;`,
+    ol: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;padding-left:2em;color:#000;`,
+    li: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 4px 0;color:#000;`,
+    blockquote: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;padding:8px 16px;border-left:3px solid #ddd;color:#666;background:#f9f9f9;`,
+    code: 'font-size:14px;font-family:Consolas,monospace;background:#f5f5f5;padding:2px 6px;border-radius:3px;color:#333;',
+    pre: `font-size:14px;line-height:1.6;margin:0 0 12px 0;padding:12px 16px;background:#f5f5f5;border-radius:4px;overflow-x:auto;`,
+    'pre code': 'font-size:14px;font-family:Consolas,monospace;background:none;padding:0;border-radius:0;color:#333;',
+    strong: 'font-weight:700;color:#000;',
+    em: 'font-style:italic;color:#000;',
+    a: 'color:#07c160;text-decoration:underline;',
+    hr: 'margin:20px 0;border:none;border-top:1px solid #eee;',
+    img: 'max-width:100%;height:auto;margin:8px 0;border-radius:4px;',
+    table: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;border-collapse:collapse;width:100%;`,
+    th: 'padding:8px 12px;border:1px solid #e0e0e0;font-weight:700;background:#fafafa;text-align:left;color:#000;',
+    td: 'padding:8px 12px;border:1px solid #e0e0e0;text-align:left;color:#000;',
+  };
+
+  function walk(el) {
+    for (const child of [...el.children]) {
+      const tag = child.tagName.toLowerCase();
+      if (styleMap[tag]) {
+        const existing = child.getAttribute('style') || '';
+        child.setAttribute('style', existing + styleMap[tag]);
+      }
+      if (tag === 'pre') {
+        const code = child.querySelector('code');
+        if (code) {
+          const existing = code.getAttribute('style') || '';
+          code.setAttribute('style', existing + styleMap['pre code']);
+        }
+      }
+      if (tag === 'a') {
+        child.setAttribute('target', '_blank');
+      }
+      walk(child);
+    }
+  }
+  walk(container);
+
+  container.style.cssText = `font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:${defaultFontSize};line-height:${defaultLineHeight};color:#000;`;
+
+  return container.innerHTML;
+}
+
+function render() {
+  const md = input.value || defaultMarkdown;
+  const raw = marked.parse(md, { breaks: true, gfm: true });
+  preview.innerHTML = applyInlineStyle(raw);
+}
+
+function showToast(msg) {
+  toast.textContent = msg;
+  toast.classList.add('show');
+  clearTimeout(toast._timer);
+  toast._timer = setTimeout(() => toast.classList.remove('show'), 1500);
+}
+
+copyBtn.addEventListener('click', async () => {
+  const html = preview.innerHTML;
+  if (!html.trim()) { showToast('内容为空'); return; }
+
+  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.75;color:#000;padding:0;margin:0">${html}</body></html>`;
+
+  try {
+    await navigator.clipboard.write([
+      new ClipboardItem({
+        'text/html': new Blob([fullHtml], { type: 'text/html' }),
+        'text/plain': new Blob([preview.innerText], { type: 'text/plain' }),
+      })
+    ]);
+    showToast('已复制，可直接粘贴到公众号');
+  } catch {
+    try {
+      const textarea = document.createElement('textarea');
+      textarea.value = fullHtml;
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand('copy');
+      document.body.removeChild(textarea);
+      showToast('已复制（纯文本模式）');
+    } catch {
+      showToast('复制失败，请手动复制');
+    }
+  }
+});
+
+input.addEventListener('input', render);
+input.addEventListener('keydown', (e) => {
+  if (e.key === 'Tab') {
+    e.preventDefault();
+    const start = input.selectionStart;
+    const end = input.selectionEnd;
+    input.value = input.value.substring(0, start) + '  ' + input.value.substring(end);
+    input.selectionStart = input.selectionEnd = start + 2;
+    render();
+  }
+});
+
+input.value = defaultMarkdown;
+render();
+</script>
+</body>
+</html>
