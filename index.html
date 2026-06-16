@@ -10,11 +10,15 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 .header { background: #fff; border-bottom: 1px solid #e0e0e0; padding: 12px 24px; display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
 .header h1 { font-size: 18px; font-weight: 600; color: #333; }
 .header .hint { font-size: 13px; color: #999; margin-left: 12px; }
+.header-actions { display: flex; gap: 8px; align-items: center; }
 .btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 20px; border: none; border-radius: 6px; cursor: pointer; font-size: 14px; transition: .2s; }
 .btn-copy { background: #07c160; color: #fff; }
 .btn-copy:hover { background: #06ad56; }
 .btn-copy:active { background: #059a4c; }
 .btn-copy.copied { background: #999; }
+.btn-style { background: #f0f0f0; color: #555; }
+.btn-style:hover { background: #e5e5e5; }
+.btn-style.active { background: #e8f4fd; color: #07c160; }
 .container { display: flex; flex: 1; min-height: 0; padding: 12px; gap: 12px; }
 .panel { flex: 1; display: flex; flex-direction: column; background: #fff; border-radius: 8px; box-shadow: 0 1px 4px rgba(0,0,0,.06); min-width: 0; }
 .panel-title { font-size: 13px; color: #999; padding: 12px 16px 0; flex-shrink: 0; }
@@ -23,11 +27,48 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 .preview-wrap { flex: 1; overflow-y: auto; padding: 16px; min-height: 0; }
 #preview { max-width: 680px; margin: 0 auto; }
 #preview * { max-width: 100%; }
-.toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.75); color: #fff; padding: 12px 28px; border-radius: 8px; font-size: 15px; pointer-events: none; opacity: 0; transition: opacity .3s; }
+.toast { position: fixed; top: 50%; left: 50%; transform: translate(-50%,-50%); background: rgba(0,0,0,.75); color: #fff; padding: 12px 28px; border-radius: 8px; font-size: 15px; pointer-events: none; opacity: 0; transition: opacity .3s; z-index: 1000; }
 .toast.show { opacity: 1; }
+
+.drawer-overlay { position: fixed; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0,0,0,.3); opacity: 0; pointer-events: none; transition: opacity .3s; z-index: 100; }
+.drawer-overlay.show { opacity: 1; pointer-events: auto; }
+
+.drawer { position: fixed; top: 0; right: -420px; width: 400px; height: 100%; background: #fff; box-shadow: -2px 0 12px rgba(0,0,0,.1); transition: right .3s; z-index: 101; display: flex; flex-direction: column; }
+.drawer.open { right: 0; }
+.drawer-header { display: flex; align-items: center; justify-content: space-between; padding: 16px 20px; border-bottom: 1px solid #eee; flex-shrink: 0; }
+.drawer-header h2 { font-size: 16px; font-weight: 600; color: #333; }
+.drawer-close { width: 32px; height: 32px; border: none; background: none; font-size: 22px; color: #999; cursor: pointer; border-radius: 4px; display: flex; align-items: center; justify-content: center; }
+.drawer-close:hover { background: #f5f5f5; color: #333; }
+.drawer-body { flex: 1; overflow-y: auto; padding: 16px 20px 32px; }
+
+.setting-section { margin-bottom: 20px; }
+.setting-section-title { font-size: 13px; font-weight: 600; color: #666; padding-bottom: 8px; margin-bottom: 10px; border-bottom: 1px solid #f0f0f0; }
+
+.setting-row { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.setting-label { font-size: 13px; color: #888; min-width: 70px; flex-shrink: 0; }
+.setting-label-sm { font-size: 12px; color: #999; min-width: 40px; flex-shrink: 0; }
+
+select.setting-input { flex: 1; height: 32px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 13px; color: #333; background: #fff; outline: none; }
+select.setting-input:focus { border-color: #07c160; }
+
+input.setting-input { height: 32px; padding: 0 8px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 13px; color: #333; outline: none; width: 70px; }
+input.setting-input:focus { border-color: #07c160; }
+input.setting-input[type="color"] { width: 36px; height: 32px; padding: 2px; cursor: pointer; }
+input.setting-input[type="number"] { width: 64px; }
+
+.setting-unit { font-size: 12px; color: #bbb; }
+
+.element-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; }
+.element-item { display: flex; align-items: center; gap: 6px; padding: 4px 6px; border-radius: 4px; }
+.element-item:hover { background: #fafafa; }
+.element-tag { font-size: 12px; font-weight: 600; color: #07c160; min-width: 28px; }
+.element-input { width: 52px !important; height: 28px !important; font-size: 12px !important; }
+.element-color { width: 28px !important; height: 28px !important; }
+
 @media (max-width: 768px) {
   .container { flex-direction: column; }
   .panel { max-height: 50vh; }
+  .drawer { width: 100%; right: -100%; }
 }
 </style>
 </head>
@@ -38,7 +79,10 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
     <h1>公众号排版</h1>
     <span class="hint">Markdown → 一键粘贴</span>
   </div>
-  <button class="btn btn-copy" id="copyBtn">复制排版</button>
+  <div class="header-actions">
+    <button class="btn btn-style" id="styleToggle">样式设置</button>
+    <button class="btn btn-copy" id="copyBtn">复制排版</button>
+  </div>
 </div>
 
 <div class="container">
@@ -54,12 +98,26 @@ body { font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
 
 <div class="toast" id="toast"></div>
 
+<div class="drawer-overlay" id="drawerOverlay"></div>
+<div class="drawer" id="drawer">
+  <div class="drawer-header">
+    <h2>样式设置</h2>
+    <button class="drawer-close" id="closeDrawer">&times;</button>
+  </div>
+  <div class="drawer-body" id="drawerBody"></div>
+</div>
+
 <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
 <script>
 const input = document.getElementById('input');
 const preview = document.getElementById('preview');
 const copyBtn = document.getElementById('copyBtn');
 const toast = document.getElementById('toast');
+const styleToggle = document.getElementById('styleToggle');
+const drawerOverlay = document.getElementById('drawerOverlay');
+const drawer = document.getElementById('drawer');
+const closeDrawer = document.getElementById('closeDrawer');
+const drawerBody = document.getElementById('drawerBody');
 
 const defaultMarkdown = [
   '# 标题一',
@@ -89,37 +147,123 @@ const defaultMarkdown = [
   '```',
 ].join('\n');
 
+const TEMPLATES = {
+  default: {
+    name: '默认',
+    desc: '简洁清晰，中性色调',
+    values: {
+      fontFamily: '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+      baseFontSize: 16, baseLineHeight: 1.75,
+      hColor: '#000000', h1Size: 24, h2Size: 20, h3Size: 18, h4Size: 16, h5Size: 15, h6Size: 14,
+      bodyColor: '#000000',
+      quoteColor: '#666666', quoteBg: '#f9f9f9', quoteBorder: '#dddddd',
+      codeColor: '#333333', codeBg: '#f5f5f5', codeSize: 14,
+      preColor: '#333333', preBg: '#f5f5f5', preSize: 14,
+      strongColor: '#000000', emColor: '#000000', linkColor: '#07c160',
+    }
+  },
+  warm: {
+    name: '暖阳',
+    desc: '暖色基调，柔和舒适',
+    values: {
+      fontFamily: '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+      baseFontSize: 16, baseLineHeight: 1.8,
+      hColor: '#8B4513', h1Size: 26, h2Size: 22, h3Size: 19, h4Size: 17, h5Size: 15, h6Size: 14,
+      bodyColor: '#3D2B1F',
+      quoteColor: '#8B7355', quoteBg: '#FEF5E7', quoteBorder: '#DEB887',
+      codeColor: '#8B4513', codeBg: '#FFF8F0', codeSize: 14,
+      preColor: '#3D2B1F', preBg: '#FFF8F0', preSize: 14,
+      strongColor: '#8B4513', emColor: '#8B7355', linkColor: '#CD853F',
+    }
+  },
+  cool: {
+    name: '清风',
+    desc: '清凉蓝色，干净通透',
+    values: {
+      fontFamily: '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+      baseFontSize: 15, baseLineHeight: 1.8,
+      hColor: '#1A5276', h1Size: 25, h2Size: 21, h3Size: 18, h4Size: 16, h5Size: 15, h6Size: 14,
+      bodyColor: '#2C3E50',
+      quoteColor: '#5D6D7E', quoteBg: '#EBF5FB', quoteBorder: '#5DADE2',
+      codeColor: '#1A5276', codeBg: '#EAECEE', codeSize: 13,
+      preColor: '#2C3E50', preBg: '#F4F6F7', preSize: 13,
+      strongColor: '#1A5276', emColor: '#5D6D7E', linkColor: '#2E86C1',
+    }
+  },
+  ink: {
+    name: '墨韵',
+    desc: '深色典雅，东方韵味',
+    values: {
+      fontFamily: '"Noto Serif CJK SC","Source Han Serif SC","SimSun","STSong",serif',
+      baseFontSize: 16, baseLineHeight: 1.9,
+      hColor: '#2C2C2C', h1Size: 26, h2Size: 22, h3Size: 19, h4Size: 17, h5Size: 15, h6Size: 14,
+      bodyColor: '#3C3C3C',
+      quoteColor: '#6B6B6B', quoteBg: '#F9F6F0', quoteBorder: '#C4A882',
+      codeColor: '#5C5C5C', codeBg: '#F5F0EB', codeSize: 14,
+      preColor: '#3C3C3C', preBg: '#F5F0EB', preSize: 14,
+      strongColor: '#2C2C2C', emColor: '#6B6B6B', linkColor: '#8B7355',
+    }
+  },
+  lilac: {
+    name: '丁香',
+    desc: '淡紫点缀，温婉雅致',
+    values: {
+      fontFamily: '-apple-system,"PingFang SC","Microsoft YaHei",sans-serif',
+      baseFontSize: 16, baseLineHeight: 1.8,
+      hColor: '#4A235A', h1Size: 24, h2Size: 20, h3Size: 18, h4Size: 16, h5Size: 15, h6Size: 14,
+      bodyColor: '#2C1B3D',
+      quoteColor: '#7D3C98', quoteBg: '#F5EEF8', quoteBorder: '#BB8CCE',
+      codeColor: '#4A235A', codeBg: '#F4ECF7', codeSize: 14,
+      preColor: '#2C1B3D', preBg: '#F4ECF7', preSize: 14,
+      strongColor: '#4A235A', emColor: '#7D3C98', linkColor: '#8E44AD',
+    }
+  }
+};
+
+let styleValues = {};
+let activeTemplate = 'default';
+
+function loadTemplate(name) {
+  const tpl = TEMPLATES[name];
+  if (!tpl) return;
+  activeTemplate = name;
+  styleValues = JSON.parse(JSON.stringify(tpl.values));
+  renderStylePanel();
+  render();
+}
+
+function getStyleMap() {
+  const s = styleValues;
+  return {
+    h1: `font-size:${s.h1Size}px;font-weight:700;line-height:1.6;margin:24px 0 12px;color:${s.hColor};`,
+    h2: `font-size:${s.h2Size}px;font-weight:700;line-height:1.6;margin:22px 0 10px;color:${s.hColor};`,
+    h3: `font-size:${s.h3Size}px;font-weight:700;line-height:1.6;margin:20px 0 8px;color:${s.hColor};`,
+    h4: `font-size:${s.h4Size}px;font-weight:700;line-height:1.6;margin:18px 0 8px;color:${s.hColor};`,
+    h5: `font-size:${s.h5Size}px;font-weight:700;line-height:1.6;margin:16px 0 6px;color:${s.hColor};`,
+    h6: `font-size:${s.h6Size}px;font-weight:700;line-height:1.6;margin:16px 0 6px;color:${s.hColor};`,
+    p: `font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};margin:0 0 12px;color:${s.bodyColor};`,
+    ul: `font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};margin:0 0 12px;padding-left:2em;color:${s.bodyColor};`,
+    ol: `font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};margin:0 0 12px;padding-left:2em;color:${s.bodyColor};`,
+    li: `font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};margin:0 0 4px;color:${s.bodyColor};`,
+    blockquote: `font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};margin:0 0 12px;padding:8px 16px;border-left:3px solid ${s.quoteBorder};color:${s.quoteColor};background:${s.quoteBg};`,
+    code: `font-size:${s.codeSize}px;font-family:Consolas,monospace;background:${s.codeBg};padding:2px 6px;border-radius:3px;color:${s.codeColor};`,
+    pre: `font-size:${s.preSize}px;line-height:1.6;margin:0 0 12px;padding:12px 16px;background:${s.preBg};border-radius:4px;overflow-x:auto;`,
+    'pre code': `font-size:${s.preSize}px;font-family:Consolas,monospace;background:none;padding:0;border-radius:0;color:${s.preColor};`,
+    strong: `font-weight:700;color:${s.strongColor};`,
+    em: `font-style:italic;color:${s.emColor};`,
+    a: `color:${s.linkColor};text-decoration:underline;`,
+    hr: 'margin:20px 0;border:none;border-top:1px solid #eee;',
+    img: 'max-width:100%;height:auto;margin:8px 0;border-radius:4px;',
+    table: `font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};margin:0 0 12px;border-collapse:collapse;width:100%;`,
+    th: `padding:8px 12px;border:1px solid #e0e0e0;font-weight:700;background:#fafafa;text-align:left;color:${s.bodyColor};`,
+    td: `padding:8px 12px;border:1px solid #e0e0e0;text-align:left;color:${s.bodyColor};`,
+  };
+}
+
 function applyInlineStyle(html) {
   const container = document.createElement('div');
   container.innerHTML = html;
-
-  const defaultFontSize = '16px';
-  const defaultLineHeight = '1.75';
-
-  const styleMap = {
-    h1: 'font-size:24px;font-weight:700;line-height:1.6;margin:24px 0 12px 0;color:#000;',
-    h2: 'font-size:20px;font-weight:700;line-height:1.6;margin:22px 0 10px 0;color:#000;',
-    h3: 'font-size:18px;font-weight:700;line-height:1.6;margin:20px 0 8px 0;color:#000;',
-    h4: 'font-size:16px;font-weight:700;line-height:1.6;margin:18px 0 8px 0;color:#000;',
-    h5: 'font-size:15px;font-weight:700;line-height:1.6;margin:16px 0 6px 0;color:#000;',
-    h6: 'font-size:14px;font-weight:700;line-height:1.6;margin:16px 0 6px 0;color:#000;',
-    p: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;color:#000;`,
-    ul: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;padding-left:2em;color:#000;`,
-    ol: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;padding-left:2em;color:#000;`,
-    li: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 4px 0;color:#000;`,
-    blockquote: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;padding:8px 16px;border-left:3px solid #ddd;color:#666;background:#f9f9f9;`,
-    code: 'font-size:14px;font-family:Consolas,monospace;background:#f5f5f5;padding:2px 6px;border-radius:3px;color:#333;',
-    pre: `font-size:14px;line-height:1.6;margin:0 0 12px 0;padding:12px 16px;background:#f5f5f5;border-radius:4px;overflow-x:auto;`,
-    'pre code': 'font-size:14px;font-family:Consolas,monospace;background:none;padding:0;border-radius:0;color:#333;',
-    strong: 'font-weight:700;color:#000;',
-    em: 'font-style:italic;color:#000;',
-    a: 'color:#07c160;text-decoration:underline;',
-    hr: 'margin:20px 0;border:none;border-top:1px solid #eee;',
-    img: 'max-width:100%;height:auto;margin:8px 0;border-radius:4px;',
-    table: `font-size:${defaultFontSize};line-height:${defaultLineHeight};margin:0 0 12px 0;border-collapse:collapse;width:100%;`,
-    th: 'padding:8px 12px;border:1px solid #e0e0e0;font-weight:700;background:#fafafa;text-align:left;color:#000;',
-    td: 'padding:8px 12px;border:1px solid #e0e0e0;text-align:left;color:#000;',
-  };
+  const styleMap = getStyleMap();
 
   function walk(el) {
     for (const child of [...el.children]) {
@@ -143,7 +287,8 @@ function applyInlineStyle(html) {
   }
   walk(container);
 
-  container.style.cssText = `font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;font-size:${defaultFontSize};line-height:${defaultLineHeight};color:#000;`;
+  const s = styleValues;
+  container.style.cssText = `font-family:${s.fontFamily};font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};color:${s.bodyColor};`;
 
   return container.innerHTML;
 }
@@ -161,11 +306,177 @@ function showToast(msg) {
   toast._timer = setTimeout(() => toast.classList.remove('show'), 1500);
 }
 
+/* ---------- Style Panel ---------- */
+
+function renderStylePanel() {
+  const keys = Object.keys(TEMPLATES);
+  const s = styleValues;
+
+  let html = '';
+
+  // Template selector
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">模板</div>';
+  html += '<div class="setting-row"><select class="setting-input" id="tplSelect" style="flex:1">';
+  for (const k of keys) {
+    const tpl = TEMPLATES[k];
+    html += `<option value="${k}" ${k === activeTemplate ? 'selected' : ''}>${tpl.name} - ${tpl.desc}</option>`;
+  }
+  html += '</select></div></div>';
+
+  // Global settings
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">全局设置</div>';
+  html += '<div class="setting-row"><span class="setting-label">字体</span>';
+  html += `<select class="setting-input" id="sFontFamily">
+    <option value='-apple-system,"PingFang SC","Microsoft YaHei",sans-serif' ${s.fontFamily.includes('PingFang') && !s.fontFamily.includes('serif') ? 'selected' : ''}>系统默认</option>
+    <option value='"PingFang SC","Microsoft YaHei",sans-serif' ${s.fontFamily === '"PingFang SC","Microsoft YaHei",sans-serif' ? 'selected' : ''}>苹方</option>
+    <option value='"Microsoft YaHei",sans-serif' ${s.fontFamily === '"Microsoft YaHei",sans-serif' ? 'selected' : ''}>微软雅黑</option>
+    <option value='"Noto Serif CJK SC","Source Han Serif SC","SimSun",serif' ${s.fontFamily.includes('serif') ? 'selected' : ''}>衬线体</option>
+    <option value='Georgia,"Times New Roman",serif' ${s.fontFamily.includes('Georgia') ? 'selected' : ''}>英文字体</option>
+  </select></div>`;
+  html += '<div class="setting-row"><span class="setting-label">字号</span>';
+  html += `<input type="number" class="setting-input" id="sBaseFontSize" value="${s.baseFontSize}" min="12" max="24" step="1"><span class="setting-unit">px</span></div>`;
+  html += '<div class="setting-row"><span class="setting-label">行高</span>';
+  html += `<input type="number" class="setting-input" id="sBaseLineHeight" value="${s.baseLineHeight}" min="1.2" max="2.5" step="0.05"></div>`;
+  html += '</div>';
+
+  // Headings
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">标题</div>';
+  html += `<div class="setting-row"><span class="setting-label">标题色</span><input type="color" class="setting-input setting-color" id="sHColor" value="${s.hColor}"></div>`;
+  html += '<div class="element-grid">';
+  const hTags = [
+    { key: 'h1', label: 'H1', size: s.h1Size },
+    { key: 'h2', label: 'H2', size: s.h2Size },
+    { key: 'h3', label: 'H3', size: s.h3Size },
+    { key: 'h4', label: 'H4', size: s.h4Size },
+    { key: 'h5', label: 'H5', size: s.h5Size },
+    { key: 'h6', label: 'H6', size: s.h6Size },
+  ];
+  for (const h of hTags) {
+    html += `<div class="element-item"><span class="element-tag">${h.label}</span>`;
+    html += `<input type="number" class="setting-input element-input" id="s${h.key.charAt(0).toUpperCase() + h.key.slice(1)}Size" value="${h.size}" min="12" max="48"><span class="setting-unit">px</span></div>`;
+  }
+  html += '</div></div>';
+
+  // Body
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">正文 / 列表</div>';
+  html += `<div class="setting-row"><span class="setting-label">颜色</span><input type="color" class="setting-input setting-color" id="sBodyColor" value="${s.bodyColor}"></div>`;
+  html += '</div>';
+
+  // Blockquote
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">引用</div>';
+  html += `<div class="setting-row"><span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sQuoteColor" value="${s.quoteColor}">`;
+  html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sQuoteBg" value="${s.quoteBg}">`;
+  html += `<span class="setting-label-sm">边框</span><input type="color" class="setting-input setting-color" id="sQuoteBorder" value="${s.quoteBorder}"></div>`;
+  html += '</div>';
+
+  // Code
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">行内代码</div>';
+  html += `<div class="setting-row"><span class="setting-label-sm">字号</span><input type="number" class="setting-input element-input" id="sCodeSize" value="${s.codeSize}" min="10" max="24"><span class="setting-unit">px</span>`;
+  html += `<span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sCodeColor" value="${s.codeColor}">`;
+  html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sCodeBg" value="${s.codeBg}"></div>`;
+  html += '</div>';
+
+  // Code block
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">代码块</div>';
+  html += `<div class="setting-row"><span class="setting-label-sm">字号</span><input type="number" class="setting-input element-input" id="sPreSize" value="${s.preSize}" min="10" max="24"><span class="setting-unit">px</span>`;
+  html += `<span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sPreColor" value="${s.preColor}">`;
+  html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sPreBg" value="${s.preBg}"></div>`;
+  html += '</div>';
+
+  // Emphasis
+  html += '<div class="setting-section">';
+  html += '<div class="setting-section-title">强调 / 链接</div>';
+  html += `<div class="setting-row"><span class="setting-label-sm">加粗</span><input type="color" class="setting-input setting-color" id="sStrongColor" value="${s.strongColor}">`;
+  html += `<span class="setting-label-sm">斜体</span><input type="color" class="setting-input setting-color" id="sEmColor" value="${s.emColor}">`;
+  html += `<span class="setting-label-sm">链接</span><input type="color" class="setting-input setting-color" id="sLinkColor" value="${s.linkColor}"></div>`;
+  html += '</div>';
+
+  drawerBody.innerHTML = html;
+}
+
+const keyMap = {
+  FontFamily: 'fontFamily',
+  BaseFontSize: 'baseFontSize',
+  BaseLineHeight: 'baseLineHeight',
+  HColor: 'hColor',
+  BodyColor: 'bodyColor',
+  QuoteColor: 'quoteColor',
+  QuoteBg: 'quoteBg',
+  QuoteBorder: 'quoteBorder',
+  CodeSize: 'codeSize',
+  CodeColor: 'codeColor',
+  CodeBg: 'codeBg',
+  PreSize: 'preSize',
+  PreColor: 'preColor',
+  PreBg: 'preBg',
+  StrongColor: 'strongColor',
+  EmColor: 'emColor',
+  LinkColor: 'linkColor',
+};
+
+function updateStyleValue(key, value) {
+  if (key === 'H1Size' || key === 'H2Size' || key === 'H3Size' || key === 'H4Size' || key === 'H5Size' || key === 'H6Size') {
+    const num = key[1];
+    styleValues[`h${num}Size`] = parseFloat(value) || 14;
+    return;
+  }
+  const mapped = keyMap[key];
+  if (!mapped) return;
+  const isNumeric = ['baseFontSize', 'baseLineHeight', 'codeSize', 'preSize'].includes(mapped);
+  styleValues[mapped] = isNumeric ? (parseFloat(value) || 14) : value;
+}
+
+// Event delegation for style panel
+drawerBody.addEventListener('change', (e) => {
+  if (e.target.id === 'tplSelect') {
+    loadTemplate(e.target.value);
+  }
+});
+drawerBody.addEventListener('input', (e) => {
+  const el = e.target;
+  if (!el.id.startsWith('s')) return;
+  const key = el.id.slice(1);
+  updateStyleValue(key, el.value);
+  render();
+});
+
+/* ---------- Drawer ---------- */
+
+styleToggle.addEventListener('click', () => {
+  const isOpen = drawer.classList.contains('open');
+  drawer.classList.toggle('open');
+  drawerOverlay.classList.toggle('show');
+  styleToggle.classList.toggle('active');
+});
+
+drawerOverlay.addEventListener('click', () => {
+  drawer.classList.remove('open');
+  drawerOverlay.classList.remove('show');
+  styleToggle.classList.remove('active');
+});
+
+closeDrawer.addEventListener('click', () => {
+  drawer.classList.remove('open');
+  drawerOverlay.classList.remove('show');
+  styleToggle.classList.remove('active');
+});
+
+/* ---------- Copy ---------- */
+
 copyBtn.addEventListener('click', async () => {
   const html = preview.innerHTML;
   if (!html.trim()) { showToast('内容为空'); return; }
 
-  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="font-family:-apple-system,'PingFang SC','Microsoft YaHei',sans-serif;font-size:16px;line-height:1.75;color:#000;padding:0;margin:0">${html}</body></html>`;
+  const s = styleValues;
+  const bodyStyle = `font-family:${s.fontFamily};font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};color:${s.bodyColor};padding:0;margin:0`;
+  const fullHtml = `<!DOCTYPE html><html><head><meta charset="utf-8"></head><body style="${bodyStyle}">${html}</body></html>`;
 
   try {
     await navigator.clipboard.write([
@@ -190,6 +501,8 @@ copyBtn.addEventListener('click', async () => {
   }
 });
 
+/* ---------- Editor ---------- */
+
 input.addEventListener('input', render);
 input.addEventListener('keydown', (e) => {
   if (e.key === 'Tab') {
@@ -202,6 +515,9 @@ input.addEventListener('keydown', (e) => {
   }
 });
 
+/* ---------- Init ---------- */
+
+loadTemplate('default');
 input.value = defaultMarkdown;
 render();
 </script>
