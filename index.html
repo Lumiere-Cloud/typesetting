@@ -65,6 +65,19 @@ input.setting-input[type="number"] { width: 64px; }
 .element-input { width: 52px !important; height: 28px !important; font-size: 12px !important; }
 .element-color { width: 28px !important; height: 28px !important; }
 
+.mode-toggle { display: flex; border: 1px solid #e0e0e0; border-radius: 6px; overflow: hidden; margin-bottom: 12px; }
+.mode-btn { flex: 1; padding: 8px 12px; border: none; background: #fff; font-size: 13px; color: #888; cursor: pointer; transition: .2s; }
+.mode-btn:not(:last-child) { border-right: 1px solid #e0e0e0; }
+.mode-btn.active { background: #07c160; color: #fff; font-weight: 600; }
+.mode-btn:hover:not(.active) { background: #f5f5f5; }
+
+.css-textarea { width: 100%; min-height: 300px; padding: 12px; border: 1px solid #e0e0e0; border-radius: 4px; font-size: 13px; line-height: 1.6; font-family: Consolas, "Courier New", monospace; color: #333; background: #fafafa; outline: none; resize: vertical; }
+.css-textarea:focus { border-color: #07c160; background: #fff; }
+.css-hint { font-size: 12px; color: #999; margin-top: 4px; line-height: 1.5; }
+.css-hint code { font-size: 12px; background: #f0f0f0; padding: 1px 4px; border-radius: 2px; }
+
+.basic-controls { display: block; }
+
 @media (max-width: 768px) {
   .container { flex-direction: column; }
   .panel { max-height: 50vh; }
@@ -296,7 +309,61 @@ function applyInlineStyle(html) {
 function render() {
   const md = input.value || defaultMarkdown;
   const raw = marked.parse(md, { breaks: true, gfm: true });
-  preview.innerHTML = applyInlineStyle(raw);
+
+  if (styleMode === 'css' && customCSS.trim()) {
+    renderWithCSS(raw);
+  } else {
+    preview.innerHTML = applyInlineStyle(raw);
+  }
+}
+
+const CSS_PROPS = [
+  'color','background-color',
+  'font-size','font-weight','font-style','font-family','line-height',
+  'text-align','text-decoration','text-indent','word-spacing','letter-spacing',
+  'margin-top','margin-right','margin-bottom','margin-left',
+  'padding-top','padding-right','padding-bottom','padding-left',
+  'border-left-width','border-left-style','border-left-color',
+  'border-top-width','border-top-style','border-top-color',
+  'border-radius','list-style-type','overflow-x','max-width','width'
+];
+
+function renderWithCSS(rawHtml) {
+  const s = styleValues;
+  let processedCSS = customCSS.replace(/#nice\b/g, '#preview');
+
+  const baseReset = `#preview{font-family:${s.fontFamily};font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};color:${s.bodyColor};}`;
+
+  preview.innerHTML = rawHtml + `<style>${baseReset}${processedCSS}</style>`;
+}
+
+function getInlinedHTML(root) {
+  function getNonStyleElements(parent) {
+    const list = [];
+    const walker = document.createTreeWalker(parent, NodeFilter.SHOW_ELEMENT, null, false);
+    while (walker.nextNode()) {
+      if (walker.currentNode.tagName !== 'STYLE') list.push(walker.currentNode);
+    }
+    return list;
+  }
+
+  const originals = getNonStyleElements(root);
+  const styles = originals.map(el => {
+    const computed = getComputedStyle(el);
+    const parts = [];
+    for (const prop of CSS_PROPS) {
+      const val = computed.getPropertyValue(prop);
+      if (val && val !== 'none' && val !== 'normal') parts.push(`${prop}:${val}`);
+    }
+    return parts.join(';') + ';';
+  });
+
+  const clone = root.cloneNode(true);
+  getNonStyleElements(clone).forEach((el, i) => {
+    if (styles[i]) el.setAttribute('style', styles[i]);
+  });
+
+  return clone.innerHTML;
 }
 
 function showToast(msg) {
@@ -308,13 +375,33 @@ function showToast(msg) {
 
 /* ---------- Style Panel ---------- */
 
+/* ---------- Mode state ---------- */
+
+let styleMode = 'basic';
+let customCSS = '';
+
+function toggleStyleMode(mode) {
+  styleMode = mode;
+  renderStylePanel();
+  render();
+}
+
+/* ---------- Style panel ---------- */
+
 function renderStylePanel() {
   const keys = Object.keys(TEMPLATES);
   const s = styleValues;
+  const isCSS = styleMode === 'css';
 
   let html = '';
 
-  // Template selector
+  // Mode toggle
+  html += '<div class="mode-toggle">';
+  html += `<button class="mode-btn ${isCSS ? '' : 'active'}" data-mode="basic">图形化设置</button>`;
+  html += `<button class="mode-btn ${isCSS ? 'active' : ''}" data-mode="css">自定义 CSS</button>`;
+  html += '</div>';
+
+  // Template selector (shown in both modes)
   html += '<div class="setting-section">';
   html += '<div class="setting-section-title">模板</div>';
   html += '<div class="setting-row"><select class="setting-input" id="tplSelect" style="flex:1">';
@@ -324,81 +411,110 @@ function renderStylePanel() {
   }
   html += '</select></div></div>';
 
-  // Global settings
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">全局设置</div>';
-  html += '<div class="setting-row"><span class="setting-label">字体</span>';
-  html += `<select class="setting-input" id="sFontFamily">
-    <option value='-apple-system,"PingFang SC","Microsoft YaHei",sans-serif' ${s.fontFamily.includes('PingFang') && !s.fontFamily.includes('serif') ? 'selected' : ''}>系统默认</option>
-    <option value='"PingFang SC","Microsoft YaHei",sans-serif' ${s.fontFamily === '"PingFang SC","Microsoft YaHei",sans-serif' ? 'selected' : ''}>苹方</option>
-    <option value='"Microsoft YaHei",sans-serif' ${s.fontFamily === '"Microsoft YaHei",sans-serif' ? 'selected' : ''}>微软雅黑</option>
-    <option value='"Noto Serif CJK SC","Source Han Serif SC","SimSun",serif' ${s.fontFamily.includes('serif') ? 'selected' : ''}>衬线体</option>
-    <option value='Georgia,"Times New Roman",serif' ${s.fontFamily.includes('Georgia') ? 'selected' : ''}>英文字体</option>
-  </select></div>`;
-  html += '<div class="setting-row"><span class="setting-label">字号</span>';
-  html += `<input type="number" class="setting-input" id="sBaseFontSize" value="${s.baseFontSize}" min="12" max="24" step="1"><span class="setting-unit">px</span></div>`;
-  html += '<div class="setting-row"><span class="setting-label">行高</span>';
-  html += `<input type="number" class="setting-input" id="sBaseLineHeight" value="${s.baseLineHeight}" min="1.2" max="2.5" step="0.05"></div>`;
-  html += '</div>';
+  // ---- Basic mode controls ----
+  if (!isCSS) {
+    html += '<div class="basic-controls">';
 
-  // Headings
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">标题</div>';
-  html += `<div class="setting-row"><span class="setting-label">标题色</span><input type="color" class="setting-input setting-color" id="sHColor" value="${s.hColor}"></div>`;
-  html += '<div class="element-grid">';
-  const hTags = [
-    { key: 'h1', label: 'H1', size: s.h1Size },
-    { key: 'h2', label: 'H2', size: s.h2Size },
-    { key: 'h3', label: 'H3', size: s.h3Size },
-    { key: 'h4', label: 'H4', size: s.h4Size },
-    { key: 'h5', label: 'H5', size: s.h5Size },
-    { key: 'h6', label: 'H6', size: s.h6Size },
-  ];
-  for (const h of hTags) {
-    html += `<div class="element-item"><span class="element-tag">${h.label}</span>`;
-    html += `<input type="number" class="setting-input element-input" id="s${h.key.charAt(0).toUpperCase() + h.key.slice(1)}Size" value="${h.size}" min="12" max="48"><span class="setting-unit">px</span></div>`;
+    // Global settings
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">全局设置</div>';
+    html += '<div class="setting-row"><span class="setting-label">字体</span>';
+    html += `<select class="setting-input" id="sFontFamily">
+      <option value='-apple-system,"PingFang SC","Microsoft YaHei",sans-serif' ${s.fontFamily.includes('PingFang') && !s.fontFamily.includes('serif') ? 'selected' : ''}>系统默认</option>
+      <option value='"PingFang SC","Microsoft YaHei",sans-serif' ${s.fontFamily === '"PingFang SC","Microsoft YaHei",sans-serif' ? 'selected' : ''}>苹方</option>
+      <option value='"Microsoft YaHei",sans-serif' ${s.fontFamily === '"Microsoft YaHei",sans-serif' ? 'selected' : ''}>微软雅黑</option>
+      <option value='"Noto Serif CJK SC","Source Han Serif SC","SimSun",serif' ${s.fontFamily.includes('serif') ? 'selected' : ''}>衬线体</option>
+      <option value='Georgia,"Times New Roman",serif' ${s.fontFamily.includes('Georgia') ? 'selected' : ''}>英文字体</option>
+    </select></div>`;
+    html += '<div class="setting-row"><span class="setting-label">字号</span>';
+    html += `<input type="number" class="setting-input" id="sBaseFontSize" value="${s.baseFontSize}" min="12" max="24" step="1"><span class="setting-unit">px</span></div>`;
+    html += '<div class="setting-row"><span class="setting-label">行高</span>';
+    html += `<input type="number" class="setting-input" id="sBaseLineHeight" value="${s.baseLineHeight}" min="1.2" max="2.5" step="0.05"></div>`;
+    html += '</div>';
+
+    // Headings
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">标题</div>';
+    html += `<div class="setting-row"><span class="setting-label">标题色</span><input type="color" class="setting-input setting-color" id="sHColor" value="${s.hColor}"></div>`;
+    html += '<div class="element-grid">';
+    const hTags = [
+      { key: 'h1', label: 'H1', size: s.h1Size },
+      { key: 'h2', label: 'H2', size: s.h2Size },
+      { key: 'h3', label: 'H3', size: s.h3Size },
+      { key: 'h4', label: 'H4', size: s.h4Size },
+      { key: 'h5', label: 'H5', size: s.h5Size },
+      { key: 'h6', label: 'H6', size: s.h6Size },
+    ];
+    for (const h of hTags) {
+      html += `<div class="element-item"><span class="element-tag">${h.label}</span>`;
+      html += `<input type="number" class="setting-input element-input" id="s${h.key.charAt(0).toUpperCase() + h.key.slice(1)}Size" value="${h.size}" min="12" max="48"><span class="setting-unit">px</span></div>`;
+    }
+    html += '</div></div>';
+
+    // Body
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">正文 / 列表</div>';
+    html += `<div class="setting-row"><span class="setting-label">颜色</span><input type="color" class="setting-input setting-color" id="sBodyColor" value="${s.bodyColor}"></div>`;
+    html += '</div>';
+
+    // Blockquote
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">引用</div>';
+    html += `<div class="setting-row"><span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sQuoteColor" value="${s.quoteColor}">`;
+    html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sQuoteBg" value="${s.quoteBg}">`;
+    html += `<span class="setting-label-sm">边框</span><input type="color" class="setting-input setting-color" id="sQuoteBorder" value="${s.quoteBorder}"></div>`;
+    html += '</div>';
+
+    // Code
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">行内代码</div>';
+    html += `<div class="setting-row"><span class="setting-label-sm">字号</span><input type="number" class="setting-input element-input" id="sCodeSize" value="${s.codeSize}" min="10" max="24"><span class="setting-unit">px</span>`;
+    html += `<span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sCodeColor" value="${s.codeColor}">`;
+    html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sCodeBg" value="${s.codeBg}"></div>`;
+    html += '</div>';
+
+    // Code block
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">代码块</div>';
+    html += `<div class="setting-row"><span class="setting-label-sm">字号</span><input type="number" class="setting-input element-input" id="sPreSize" value="${s.preSize}" min="10" max="24"><span class="setting-unit">px</span>`;
+    html += `<span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sPreColor" value="${s.preColor}">`;
+    html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sPreBg" value="${s.preBg}"></div>`;
+    html += '</div>';
+
+    // Emphasis
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">强调 / 链接</div>';
+    html += `<div class="setting-row"><span class="setting-label-sm">加粗</span><input type="color" class="setting-input setting-color" id="sStrongColor" value="${s.strongColor}">`;
+    html += `<span class="setting-label-sm">斜体</span><input type="color" class="setting-input setting-color" id="sEmColor" value="${s.emColor}">`;
+    html += `<span class="setting-label-sm">链接</span><input type="color" class="setting-input setting-color" id="sLinkColor" value="${s.linkColor}"></div>`;
+    html += '</div>';
+
+    html += '</div>'; // basic-controls
   }
-  html += '</div></div>';
 
-  // Body
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">正文 / 列表</div>';
-  html += `<div class="setting-row"><span class="setting-label">颜色</span><input type="color" class="setting-input setting-color" id="sBodyColor" value="${s.bodyColor}"></div>`;
-  html += '</div>';
-
-  // Blockquote
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">引用</div>';
-  html += `<div class="setting-row"><span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sQuoteColor" value="${s.quoteColor}">`;
-  html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sQuoteBg" value="${s.quoteBg}">`;
-  html += `<span class="setting-label-sm">边框</span><input type="color" class="setting-input setting-color" id="sQuoteBorder" value="${s.quoteBorder}"></div>`;
-  html += '</div>';
-
-  // Code
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">行内代码</div>';
-  html += `<div class="setting-row"><span class="setting-label-sm">字号</span><input type="number" class="setting-input element-input" id="sCodeSize" value="${s.codeSize}" min="10" max="24"><span class="setting-unit">px</span>`;
-  html += `<span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sCodeColor" value="${s.codeColor}">`;
-  html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sCodeBg" value="${s.codeBg}"></div>`;
-  html += '</div>';
-
-  // Code block
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">代码块</div>';
-  html += `<div class="setting-row"><span class="setting-label-sm">字号</span><input type="number" class="setting-input element-input" id="sPreSize" value="${s.preSize}" min="10" max="24"><span class="setting-unit">px</span>`;
-  html += `<span class="setting-label-sm">文字</span><input type="color" class="setting-input setting-color" id="sPreColor" value="${s.preColor}">`;
-  html += `<span class="setting-label-sm">背景</span><input type="color" class="setting-input setting-color" id="sPreBg" value="${s.preBg}"></div>`;
-  html += '</div>';
-
-  // Emphasis
-  html += '<div class="setting-section">';
-  html += '<div class="setting-section-title">强调 / 链接</div>';
-  html += `<div class="setting-row"><span class="setting-label-sm">加粗</span><input type="color" class="setting-input setting-color" id="sStrongColor" value="${s.strongColor}">`;
-  html += `<span class="setting-label-sm">斜体</span><input type="color" class="setting-input setting-color" id="sEmColor" value="${s.emColor}">`;
-  html += `<span class="setting-label-sm">链接</span><input type="color" class="setting-input setting-color" id="sLinkColor" value="${s.linkColor}"></div>`;
-  html += '</div>';
+  // ---- CSS mode controls ----
+  if (isCSS) {
+    html += '<div class="setting-section">';
+    html += '<div class="setting-section-title">自定义 CSS</div>';
+    html += '<textarea class="css-textarea" id="cssInput" placeholder="/* 使用 #preview 作为根选择器 */&#10;&#10;#preview {&#10;  /* 全局样式 */&#10;}&#10;&#10;#preview h1 {&#10;  color: #c0392b;&#10;  font-size: 24px;&#10;}">';
+    html += escHtml(customCSS);
+    html += '</textarea>';
+    html += '<div class="css-hint">支持 <code>#nice</code> 前缀（自动转为 <code>#preview</code>），例如 mdnice 的 CSS 可直接使用。</div>';
+    html += '</div>';
+  }
 
   drawerBody.innerHTML = html;
+
+  // Bind mode toggle events
+  drawerBody.querySelectorAll('.mode-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      toggleStyleMode(btn.dataset.mode);
+    });
+  });
+}
+
+function escHtml(str) {
+  return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
 }
 
 const keyMap = {
@@ -441,6 +557,11 @@ drawerBody.addEventListener('change', (e) => {
 });
 drawerBody.addEventListener('input', (e) => {
   const el = e.target;
+  if (el.id === 'cssInput') {
+    customCSS = el.value;
+    render();
+    return;
+  }
   if (!el.id.startsWith('s')) return;
   const key = el.id.slice(1);
   updateStyleValue(key, el.value);
@@ -471,8 +592,15 @@ closeDrawer.addEventListener('click', () => {
 /* ---------- Copy ---------- */
 
 copyBtn.addEventListener('click', async () => {
-  const html = preview.innerHTML;
+  let html = preview.innerHTML;
   if (!html.trim()) { showToast('内容为空'); return; }
+
+  // In CSS mode, inline computed styles for WeChat compatibility
+  if (styleMode === 'css' && customCSS.trim()) {
+    html = getInlinedHTML(preview);
+    // Remove <style> tags from the inlined output
+    html = html.replace(/<style[^>]*>[\s\S]*?<\/style>/g, '');
+  }
 
   const s = styleValues;
   const bodyStyle = `font-family:${s.fontFamily};font-size:${s.baseFontSize}px;line-height:${s.baseLineHeight};color:${s.bodyColor};padding:0;margin:0`;
