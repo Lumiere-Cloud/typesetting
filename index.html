@@ -253,6 +253,19 @@ var STYLES = {
   }
 };
 
+// ----- Table styles per theme -----
+var TABLE_STYLES = {
+  style1:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:black', th:'background:#f5f5f5;border:1px solid #ddd;padding:8px 12px;font-weight:600;text-align:center;color:black', td:'border:1px solid #ddd;padding:8px 12px;text-align:left;color:black'},
+  style2:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:#333', th:'background:#f6f8fa;border:1px solid #dfe2e5;padding:8px 12px;font-weight:600;text-align:center;color:#333', td:'border:1px solid #dfe2e5;padding:8px 12px;text-align:left;color:#333'},
+  style3:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:black', th:'background:#fff5f5;border:1px solid #f0c0c0;padding:8px 12px;font-weight:600;text-align:center;color:black', td:'border:1px solid #f0c0c0;padding:8px 12px;text-align:left;color:black'},
+  style4:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:#1a1a2e', th:'background:#e6f7ff;border:1px solid #91d5ff;padding:8px 12px;font-weight:600;text-align:center;color:#003eb3', td:'border:1px solid #91d5ff;padding:8px 12px;text-align:left;color:#1a1a2e'},
+  style5:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:14px;color:#c9d1d9', th:'background:#21262d;border:1px solid #30363d;padding:8px 12px;font-weight:600;text-align:center;color:#00d4aa', td:'border:1px solid #30363d;padding:8px 12px;text-align:left;color:#c9d1d9'},
+  style6:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:#2c1810', th:'background:#fdf2f2;border:1px solid #f5d6d6;padding:8px 12px;font-weight:600;text-align:center;color:#8b0000', td:'border:1px solid #f5d6d6;padding:8px 12px;text-align:left;color:#2c1810'},
+  style7:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:#2c3e50', th:'background:#f8f9fa;border:1px solid #e9ecef;padding:8px 12px;font-weight:600;text-align:center;color:#2c3e50', td:'border:1px solid #e9ecef;padding:8px 12px;text-align:left;color:#2c3e50'},
+  style8:{table:'border-collapse:collapse;width:100%;margin-top:12px;margin-bottom:12px;font-size:15px;color:#333', th:'background:#fafafa;border:1px solid #eee;padding:8px 12px;font-weight:600;text-align:center;color:#000', td:'border:1px solid #eee;padding:8px 12px;text-align:left;color:#333'}
+};
+for(var _sk in TABLE_STYLES){ for(var _tk in TABLE_STYLES[_sk]){ STYLES[_sk][_tk] = TABLE_STYLES[_sk][_tk]; } }
+
 // ----- Custom overrides system -----
 var DEFAULT_OVERRIDES = {
   container: { color: '', fontSize: '', lineHeight: '', fontFamily: '' },
@@ -266,7 +279,10 @@ var DEFAULT_OVERRIDES = {
   liSection: { color: '' },
   blockquote: { borderColor: '', bgColor: '' },
   blockquoteP: { color: '', fontSize: '' },
-  headings: { h1: { color: '', fontSize: '' }, h2: { color: '', fontSize: '' }, h3: { color: '', fontSize: '' } }
+  headings: { h1: { color: '', fontSize: '' }, h2: { color: '', fontSize: '' }, h3: { color: '', fontSize: '' } },
+  table: { fontSize: '' },
+  th: { color: '', bgColor: '', fontSize: '' },
+  td: { color: '', fontSize: '' }
 };
 var CSS_PROP_MAP = { color:'color', fontSize:'font-size', lineHeight:'line-height', fontFamily:'font-family', bgColor:'background-color', borderColor:'border-left-color' };
 var customOverrides;
@@ -327,7 +343,19 @@ var CUSTOM_SECTIONS = [
   ]},
   { key:'ul', label:'无序列表', fields:[{ key:'color', label:'文字颜色', type:'color' }]},
   { key:'ol', label:'有序列表', fields:[{ key:'color', label:'文字颜色', type:'color' }]},
-  { key:'liSection', label:'列表项', fields:[{ key:'color', label:'文字颜色', type:'color' }]}
+  { key:'liSection', label:'列表项', fields:[{ key:'color', label:'文字颜色', type:'color' }]},
+  { key:'table', label:'表格', fields:[
+    { key:'fontSize', label:'字号', type:'number', min:10, max:24, step:1, unit:'px' }
+  ]},
+  { key:'th', label:'表头', fields:[
+    { key:'color', label:'文字颜色', type:'color' },
+    { key:'bgColor', label:'背景色', type:'color' },
+    { key:'fontSize', label:'字号', type:'number', min:10, max:24, step:1, unit:'px' }
+  ]},
+  { key:'td', label:'表格单元格', fields:[
+    { key:'color', label:'文字颜色', type:'color' },
+    { key:'fontSize', label:'字号', type:'number', min:10, max:24, step:1, unit:'px' }
+  ]}
 ];
 
 function getOverride(key, sub) {
@@ -349,7 +377,7 @@ MathJax.startup.promise.then(function(){
 });
 
 var input = document.getElementById('input');
-input.value = '# 标题一\n\n这是正文内容，支持**加粗**和*斜体*。\n\n## 数学公式\n\n支持行内公式 $E = mc^2$\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$\n\n### 更多公式示例\n\n麦克斯韦方程组：\n$$\\begin{aligned}\n\\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\\n\\nabla \\cdot \\mathbf{B} &= 0 \\\\\n\\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\\n\\nabla \\times \\mathbf{B} &= \\mu_0\\mathbf{J} + \\mu_0\\varepsilon_0\\frac{\\partial \\mathbf{E}}{\\partial t}\n\\end{aligned}$$\n\n## 标题二\n\n- 无序列表项一\n- 无序列表项二\n- 无序列表项三\n\n### 标题三\n\n1. 有序列表项一\n2. 有序列表项二\n3. 有序列表项三\n\n#### 标题四\n\n一段普通正文，展示文字排版效果。\n\n##### 标题五\n\n> 引用文字：这里是引用的内容样式。\n\n###### 标题六\n\n`行内代码` 和代码块：\n```\nconsole.log("hello");\n```';
+input.value = '# 标题一\n\n这是正文内容，支持**加粗**和*斜体*。\n\n## 数学公式\n\n支持行内公式 $E = mc^2$\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$\n\n### 更多公式示例\n\n麦克斯韦方程组：\n$$\\begin{aligned}\n\\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\\n\\nabla \\cdot \\mathbf{B} &= 0 \\\\\n\\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\\n\\nabla \\times \\mathbf{B} &= \\mu_0\\mathbf{J} + \\mu_0\\varepsilon_0\\frac{\\partial \\mathbf{E}}{\\partial t}\n\\end{aligned}$$\n\n## 标题二\n\n- 无序列表项一\n- 无序列表项二\n- 无序列表项三\n\n### 标题三\n\n1. 有序列表项一\n2. 有序列表项二\n3. 有序列表项三\n\n#### 标题四\n\n一段普通正文，展示文字排版效果。\n\n## 表格示例\n\n| 功能 | 说明 | 版本 |\n|------|------|------|\n| Markdown 解析 | 自定义解析器，支持内联样式 | 1.0 |\n| 数学公式 | MathJax 3 SVG 渲染 | 1.0 |\n| 8 种主题 | 预设排版样式 | 1.0 |\n| 样式自定义 | 颜色、字号实时可调 | 2.0 |\n\n##### 标题五\n\n> 引用文字：这里是引用的内容样式。\n\n###### 标题六\n\n`行内代码` 和代码块：\n```\nconsole.log("hello");\n```';
 var preview = document.getElementById('preview');
 var htmlOutput = document.getElementById('htmlOutput');
 var styleSelect = document.getElementById('styleSelect');
@@ -426,6 +454,17 @@ function bqHtml(text, sk){
 }
 function wrapContainer(inner, sk){
   return '<section id="nice" data-tool="markdown编辑器" data-website="https://markdown.com.cn/editor" style="'+getStyle(sk,'container')+'">'+inner+'</section>';
+}
+
+function thHtml(text, sk){
+  return '<th style="'+getStyle(sk,'th')+'">'+text+'</th>';
+}
+function tdHtml(text, sk){
+  return '<td style="'+getStyle(sk,'td')+'">'+text+'</td>';
+}
+function tableHtml(headHtml, bodyHtml, sk){
+  return '<div style="overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:16px">'
+    +'<table style="'+getStyle(sk,'table')+'"><thead>'+headHtml+'</thead><tbody>'+bodyHtml+'</tbody></table></div>';
 }
 
 // ----- Math rendering -----
@@ -668,6 +707,27 @@ function convertMarkdown(md, sk){
     if (line.indexOf('MATH_BLOCK_') >= 0 && /^\s*MATH_BLOCK_\d+_END\s*$/.test(line)){
       html += line.trim() + '\n';
       i++; continue;
+    }
+
+    // Table: | ... | with separator line
+    var pipeMatch = line.match(/^\|(.+)\|$/);
+    if (pipeMatch && i+1 < lines.length && /^\|[-:| ]+\|$/.test(lines[i+1])){
+      var hCells = pipeMatch[1].split('|');
+      var headHtml = '<tr>';
+      for (var hi=0; hi<hCells.length; hi++) headHtml += thHtml(processInline(hCells[hi].trim(), sk), sk);
+      headHtml += '</tr>';
+      i += 2;
+      var bodyHtml = '';
+      var rowMatch;
+      while (i < lines.length && (rowMatch = lines[i].match(/^\|(.+)\|$/))){
+        var cells = rowMatch[1].split('|');
+        bodyHtml += '<tr>';
+        for (var ci=0; ci<cells.length; ci++) bodyHtml += tdHtml(processInline(cells[ci].trim(), sk), sk);
+        bodyHtml += '</tr>';
+        i++;
+      }
+      html += tableHtml(headHtml, bodyHtml, sk) + '\n';
+      continue;
     }
 
     // Paragraph
