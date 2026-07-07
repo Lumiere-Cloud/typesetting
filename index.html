@@ -467,14 +467,18 @@ function hrHtml(sk){
 function buildNestedList(items, sk){
   var html = '';
   var stack = [];
+  var liOpen = false;
+  function closeLi(){ if (liOpen) { html += '</li>'; liOpen = false; } }
   for (var n=0; n<items.length; n++){
     var item = items[n];
     var depth = item.indent;
-    while (stack.length>0 && stack[stack.length-1].indent>=depth){
+    while (stack.length>0 && stack[stack.length-1].indent>depth){
+      closeLi();
       var prev = stack.pop();
       html += '</'+(prev.ordered?'ol':'ul')+'>';
     }
     if (stack.length>0 && stack[stack.length-1].indent===depth && stack[stack.length-1].ordered!==item.ordered){
+      closeLi();
       var prev = stack.pop();
       html += '</'+(prev.ordered?'ol':'ul')+'>';
     }
@@ -482,9 +486,13 @@ function buildNestedList(items, sk){
       var tag = item.ordered?'ol':'ul';
       stack.push({indent:depth, ordered:item.ordered});
       html += '<'+tag+' data-tool="markdown.com.cn编辑器" style="'+getStyle(sk,tag)+'">';
+    } else {
+      closeLi();
     }
-    html += liHtml(processInline(item.text, sk), sk);
+    html += '<li><section style="'+getStyle(sk,'liSection')+'">'+processInline(item.text, sk)+'</section>';
+    liOpen = true;
   }
+  closeLi();
   while (stack.length>0){
     var prev = stack.pop();
     html += '</'+(prev.ordered?'ol':'ul')+'>';
