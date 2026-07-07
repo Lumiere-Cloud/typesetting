@@ -130,7 +130,8 @@ var STYLES = {
     blockquote:'display:block;font-size:0.9em;overflow:auto;overflow-scrolling:touch;border-left:3px solid rgba(0,0,0,0.4);background:rgba(0,0,0,0.05);color:#6a737d;padding-top:10px;padding-bottom:10px;padding-left:20px;padding-right:10px;margin-bottom:20px;margin-top:20px',
     blockquoteP:'font-size:16px;padding-top:8px;padding-bottom:8px;margin:0px;color:black;line-height:26px',
     headings:{h1:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:24px',h2:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:22px',h3:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:20px',h4:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:18px',h5:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:16px',h6:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:16px'},
-    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true}
+    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
+    hr:'border:none;border-top:1px solid #ddd;margin:24px 0'
   },
   style2: {
     container:'padding:25px 0px;line-height:1.6;word-spacing:0px;letter-spacing:0px;word-break:break-word;word-wrap:break-word;text-align:justify;font-size:16px;margin-top:-1em;color:#333;padding-top:0;padding-bottom:0;font-family:-apple-system,system-ui,BlinkMacSystemFont,Helvetica Neue,PingFang SC,Hiragino Sans GB,Microsoft YaHei,Arial,sans-serif',
@@ -149,7 +150,8 @@ var STYLES = {
     suffixHidden:{h1:true,h2:true,h3:true,h4:true,h5:true,h6:true},
     contentStyle:'line-height:1.6 !important',
     contentPrefixStyle:'display:none;line-height:1.6 !important',
-    suffixStyle:'display:none;line-height:1.6 !important'
+    suffixStyle:'display:none;line-height:1.6 !important',
+    hr:'border:none;border-top:1px solid #dfe2e5;margin:24px 0'
   },
   style3: {
     container:'font-size:16px;color:black;padding:25px 0px;line-height:1.6;word-spacing:0px;letter-spacing:0px;word-break:break-word;word-wrap:break-word;text-align:justify;font-family:Optima-Regular,Optima,PingFangSC-light,PingFangTC-light,\'PingFang SC\',Cambria,Cochin,Georgia,Times,\'Times New Roman\',serif;margin-top:-10px',
@@ -167,7 +169,8 @@ var STYLES = {
     headings:{h1:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:24px',h2:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;border-bottom:2px solid rgb(239,112,96);font-size:1.3em',h3:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:20px',h4:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:18px',h5:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:16px',h6:'margin-top:30px;margin-bottom:15px;font-weight:bold;color:black;font-size:16px'},
     suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
     h2ContentStyle:'display:inline-block;font-weight:bold;background:rgb(239,112,96);color:#ffffff;padding:3px 10px 1px;border-top-right-radius:3px;border-top-left-radius:3px;margin-right:3px',
-    h2SuffixExtra:'<span style="display:inline-block;vertical-align:bottom;border-bottom:36px solid #efebe9;border-right:20px solid transparent;"> </span>'
+    h2SuffixExtra:'<span style="display:inline-block;vertical-align:bottom;border-bottom:36px solid #efebe9;border-right:20px solid transparent;"> </span>',
+    hr:'border:none;border-top:1px solid #f0c0c0;margin:24px 0'
   },
   style4: {
     container:'font-size:16px;color:#1a1a2e;padding:25px 0px;line-height:1.8;word-spacing:0px;letter-spacing:0px;word-break:break-word;word-wrap:break-word;text-align:justify;font-family:-apple-system,system-ui,BlinkMacSystemFont,"Helvetica Neue",PingFang SC,Hiragino Sans GB,Microsoft YaHei,Arial,sans-serif',
@@ -183,7 +186,8 @@ var STYLES = {
     blockquote:'display:block;font-size:0.95em;overflow:auto;overflow-scrolling:touch;border-left:4px solid #1677ff;background:#f0f5ff;color:#1a1a2e;padding-top:12px;padding-bottom:12px;padding-left:20px;padding-right:12px;margin-bottom:20px;margin-top:20px;border-radius:0 4px 4px 0',
     blockquoteP:'font-size:16px;padding-top:6px;padding-bottom:6px;margin:0px;color:#1a1a2e;line-height:28px',
     headings:{h1:'margin-top:36px;margin-bottom:16px;font-weight:700;color:#003eb3;font-size:24px;border-bottom:2px solid #1677ff;padding-bottom:8px',h2:'margin-top:32px;margin-bottom:14px;font-weight:600;color:#003eb3;font-size:20px;padding-left:12px;border-left:4px solid #1677ff',h3:'margin-top:28px;margin-bottom:12px;font-weight:600;color:#0958d9;font-size:18px',h4:'margin-top:24px;margin-bottom:10px;font-weight:600;color:#0958d9;font-size:16px',h5:'margin-top:20px;margin-bottom:8px;font-weight:600;color:#1677ff;font-size:15px',h6:'margin-top:16px;margin-bottom:8px;font-weight:600;color:#1677ff;font-size:14px'},
-    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true}
+    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
+    hr:'border:none;border-top:1px solid #91d5ff;margin:24px 0'
   },
   style5: {
     container:'font-size:16px;color:#1a1a2e;padding:25px 0px;line-height:1.7;word-spacing:0px;letter-spacing:0px;word-break:break-word;word-wrap:break-word;text-align:justify;font-family:"Cascadia Code","Fira Code","JetBrains Mono",Consolas,Monaco,"Courier New",-apple-system,system-ui,sans-serif',
@@ -199,7 +203,8 @@ var STYLES = {
     blockquote:'display:block;font-size:0.95em;overflow:auto;overflow-scrolling:touch;border-left:4px solid #00d4aa;background:#161b22;color:#8b949e;padding-top:12px;padding-bottom:12px;padding-left:20px;padding-right:12px;margin-bottom:20px;margin-top:20px;border-radius:0 4px 4px 0',
     blockquoteP:'font-size:15px;padding-top:6px;padding-bottom:6px;margin:0px;color:#c9d1d9;line-height:26px',
     headings:{h1:'margin-top:36px;margin-bottom:16px;font-weight:700;color:#00d4aa;font-size:24px;border-bottom:2px solid #00d4aa;padding-bottom:8px',h2:'margin-top:32px;margin-bottom:14px;font-weight:600;color:#00d4aa;font-size:20px',h3:'margin-top:28px;margin-bottom:12px;font-weight:600;color:#00d4aa;font-size:18px',h4:'margin-top:24px;margin-bottom:10px;font-weight:600;color:#7f8fa6;font-size:16px',h5:'margin-top:20px;margin-bottom:8px;font-weight:600;color:#7f8fa6;font-size:15px',h6:'margin-top:16px;margin-bottom:8px;font-weight:600;color:#7f8fa6;font-size:14px'},
-    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true}
+    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
+    hr:'border:none;border-top:1px solid #30363d;margin:24px 0'
   },
   style6: {
     container:'font-size:16px;color:#2c1810;padding:25px 0px;line-height:1.8;word-spacing:0px;letter-spacing:1px;word-break:break-word;word-wrap:break-word;text-align:justify;font-family:Optima-Regular,Optima,"Noto Serif CJK SC","Source Han Serif SC","Songti SC",Cambria,Cochin,Georgia,Times,"Times New Roman",serif',
@@ -217,7 +222,8 @@ var STYLES = {
     headings:{h1:'margin-top:36px;margin-bottom:16px;font-weight:700;color:#8b0000;font-size:26px;text-align:center;border-bottom:2px solid #c0392b;padding-bottom:10px',h2:'margin-top:32px;margin-bottom:14px;font-weight:700;color:#8b0000;font-size:22px;border-bottom:2px solid #c0392b;font-size:1.3em',h3:'margin-top:28px;margin-bottom:12px;font-weight:600;color:#a52a2a;font-size:19px',h4:'margin-top:24px;margin-bottom:10px;font-weight:600;color:#a52a2a;font-size:17px',h5:'margin-top:20px;margin-bottom:8px;font-weight:600;color:#c0392b;font-size:15px',h6:'margin-top:16px;margin-bottom:8px;font-weight:600;color:#c0392b;font-size:14px'},
     suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
     h2ContentStyle:'display:inline-block;font-weight:700;background:#c0392b;color:#ffffff;padding:4px 14px 2px;border-top-right-radius:4px;border-top-left-radius:4px;margin-right:4px',
-    h2SuffixExtra:'<span style="display:inline-block;vertical-align:bottom;border-bottom:40px solid #fef9f0;border-right:22px solid transparent;"> </span>'
+    h2SuffixExtra:'<span style="display:inline-block;vertical-align:bottom;border-bottom:40px solid #fef9f0;border-right:22px solid transparent;"> </span>',
+    hr:'border:none;border-top:1px solid #f5d6d6;margin:24px 0'
   },
   style7: {
     container:'font-size:17px;color:#2c3e50;padding:30px 0px;line-height:1.9;word-spacing:1px;letter-spacing:0px;word-break:break-word;word-wrap:break-word;text-align:justify;font-family:Georgia,Cambria,"Times New Roman",Times,"Noto Serif CJK SC","Source Han Serif SC","Songti SC",serif',
@@ -233,7 +239,8 @@ var STYLES = {
     blockquote:'display:block;font-size:0.95em;overflow:auto;overflow-scrolling:touch;border-left:4px solid #bdc3c7;background:#f8f9fa;color:#7f8c8d;padding-top:14px;padding-bottom:14px;padding-left:24px;padding-right:14px;margin-bottom:24px;margin-top:24px;border-radius:0',
     blockquoteP:'font-size:16px;padding-top:8px;padding-bottom:8px;margin:0px;color:#7f8c8d;line-height:28px',
     headings:{h1:'margin-top:40px;margin-bottom:18px;font-weight:600;color:#2c3e50;font-size:26px;border-bottom:1px solid #ecf0f1;padding-bottom:10px',h2:'margin-top:36px;margin-bottom:16px;font-weight:600;color:#2c3e50;font-size:22px',h3:'margin-top:32px;margin-bottom:14px;font-weight:600;color:#34495e;font-size:19px',h4:'margin-top:28px;margin-bottom:12px;font-weight:600;color:#34495e;font-size:17px',h5:'margin-top:24px;margin-bottom:10px;font-weight:600;color:#7f8c8d;font-size:16px',h6:'margin-top:20px;margin-bottom:10px;font-weight:600;color:#7f8c8d;font-size:15px'},
-    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true}
+    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
+    hr:'border:none;border-top:1px solid #e9ecef;margin:24px 0'
   },
   style8: {
     container:'font-size:16px;color:#333;padding:30px 0px;line-height:2;word-spacing:0px;letter-spacing:0.5px;word-break:break-word;word-wrap:break-word;text-align:justify;font-family:"Helvetica Neue",Helvetica,Arial,"PingFang SC","Microsoft YaHei",sans-serif',
@@ -249,7 +256,8 @@ var STYLES = {
     blockquote:'display:block;font-size:0.9em;overflow:auto;overflow-scrolling:touch;border-left:2px solid #ddd;background:#fafafa;color:#999;padding-top:16px;padding-bottom:16px;padding-left:24px;padding-right:16px;margin-bottom:24px;margin-top:24px',
     blockquoteP:'font-size:15px;padding-top:8px;padding-bottom:8px;margin:0px;color:#999;line-height:30px',
     headings:{h1:'margin-top:44px;margin-bottom:20px;font-weight:300;color:#000;font-size:28px;letter-spacing:2px',h2:'margin-top:36px;margin-bottom:16px;font-weight:300;color:#000;font-size:22px;letter-spacing:1px',h3:'margin-top:32px;margin-bottom:14px;font-weight:400;color:#333;font-size:18px',h4:'margin-top:28px;margin-bottom:12px;font-weight:400;color:#333;font-size:16px',h5:'margin-top:24px;margin-bottom:10px;font-weight:500;color:#666;font-size:15px',h6:'margin-top:20px;margin-bottom:10px;font-weight:500;color:#666;font-size:14px'},
-    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true}
+    suffixHidden:{h1:false,h2:false,h3:true,h4:true,h5:true,h6:true},
+    hr:'border:none;border-top:1px solid #eee;margin:24px 0'
   }
 };
 
@@ -377,7 +385,7 @@ MathJax.startup.promise.then(function(){
 });
 
 var input = document.getElementById('input');
-input.value = '# 标题一\n\n这是正文内容，支持**加粗**和*斜体*。\n\n## 数学公式\n\n支持行内公式 $E = mc^2$\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$\n\n### 更多公式示例\n\n麦克斯韦方程组：\n$$\\begin{aligned}\n\\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\\n\\nabla \\cdot \\mathbf{B} &= 0 \\\\\n\\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\\n\\nabla \\times \\mathbf{B} &= \\mu_0\\mathbf{J} + \\mu_0\\varepsilon_0\\frac{\\partial \\mathbf{E}}{\\partial t}\n\\end{aligned}$$\n\n## 标题二\n\n- 无序列表项一\n- 无序列表项二\n- 无序列表项三\n\n### 标题三\n\n1. 有序列表项一\n2. 有序列表项二\n3. 有序列表项三\n\n#### 标题四\n\n一段普通正文，展示文字排版效果。\n\n## 表格示例\n\n| 功能 | 说明 | 版本 |\n|------|------|------|\n| Markdown 解析 | 自定义解析器，支持内联样式 | 1.0 |\n| 数学公式 | MathJax 3 SVG 渲染 | 1.0 |\n| 8 种主题 | 预设排版样式 | 1.0 |\n| 样式自定义 | 颜色、字号实时可调 | 2.0 |\n\n##### 标题五\n\n> 引用文字：这里是引用的内容样式。\n\n###### 标题六\n\n`行内代码` 和代码块：\n```\nconsole.log("hello");\n```';
+input.value = '# 标题一\n\n这是正文内容，支持**加粗**和*斜体*。\n\n## 数学公式\n\n支持行内公式 $E = mc^2$\n\n$$\\int_{-\\infty}^{\\infty} e^{-x^2}\\,dx = \\sqrt{\\pi}$$\n\n### 更多公式示例\n\n麦克斯韦方程组：\n$$\\begin{aligned}\n\\nabla \\cdot \\mathbf{E} &= \\frac{\\rho}{\\varepsilon_0} \\\\\n\\nabla \\cdot \\mathbf{B} &= 0 \\\\\n\\nabla \\times \\mathbf{E} &= -\\frac{\\partial \\mathbf{B}}{\\partial t} \\\\\n\\nabla \\times \\mathbf{B} &= \\mu_0\\mathbf{J} + \\mu_0\\varepsilon_0\\frac{\\partial \\mathbf{E}}{\\partial t}\n\\end{aligned}$$\n\n---\n\n## 列表示例\n\n- 一级无序项一\n- 一级无序项二\n  - 二级嵌套项 A\n  - 二级嵌套项 B\n    - 三级嵌套项\n- 一级无序项三\n\n1. 第一层有序\n2. 第一层有序\n   1. 嵌套有序一\n   2. 嵌套有序二\n3. 回到第一层\n\n---\n\n### 标题三\n\n1. 有序列表项一\n2. 有序列表项二\n3. 有序列表项三\n\n#### 标题四\n\n一段普通正文，展示文字排版效果。\n\n## 表格示例\n\n| 功能 | 说明 | 版本 |\n|------|------|------|\n| Markdown 解析 | 自定义解析器，支持内联样式 | 1.0 |\n| 数学公式 | MathJax 3 SVG 渲染 | 1.0 |\n| 8 种主题 | 预设排版样式 | 1.0 |\n| 样式自定义 | 颜色、字号实时可调 | 2.0 |\n\n##### 标题五\n\n> 引用文字：这里是引用的内容样式。\n\n###### 标题六\n\n`行内代码` 和代码块：\n```\nconsole.log("hello");\n```';
 var preview = document.getElementById('preview');
 var htmlOutput = document.getElementById('htmlOutput');
 var styleSelect = document.getElementById('styleSelect');
@@ -452,6 +460,38 @@ function liHtml(text, sk){
 function bqHtml(text, sk){
   return '<blockquote data-tool="markdown.com.cn编辑器" style="'+getStyle(sk,'blockquote')+'"><p style="'+getStyle(sk,'blockquoteP')+'">'+text+'</p></blockquote>';
 }
+function hrHtml(sk){
+  return '<hr style="'+getStyle(sk,'hr')+'">';
+}
+
+function buildNestedList(items, sk){
+  var html = '';
+  var stack = [];
+  for (var n=0; n<items.length; n++){
+    var item = items[n];
+    var depth = item.indent;
+    while (stack.length>0 && stack[stack.length-1].indent>=depth){
+      var prev = stack.pop();
+      html += '</'+(prev.ordered?'ol':'ul')+'>';
+    }
+    if (stack.length>0 && stack[stack.length-1].indent===depth && stack[stack.length-1].ordered!==item.ordered){
+      var prev = stack.pop();
+      html += '</'+(prev.ordered?'ol':'ul')+'>';
+    }
+    if (stack.length===0 || stack[stack.length-1].indent<depth){
+      var tag = item.ordered?'ol':'ul';
+      stack.push({indent:depth, ordered:item.ordered});
+      html += '<'+tag+' data-tool="markdown.com.cn编辑器" style="'+getStyle(sk,tag)+'">';
+    }
+    html += liHtml(processInline(item.text, sk), sk);
+  }
+  while (stack.length>0){
+    var prev = stack.pop();
+    html += '</'+(prev.ordered?'ol':'ul')+'>';
+  }
+  return html;
+}
+
 function wrapContainer(inner, sk){
   return '<section id="nice" data-tool="markdown编辑器" data-website="https://markdown.com.cn/editor" style="'+getStyle(sk,'container')+'">'+inner+'</section>';
 }
@@ -671,35 +711,25 @@ function convertMarkdown(md, sk){
       continue;
     }
 
-    // Unordered list
-    var um = line.match(/^[-*+]\s+(.+)$/);
-    if (um){
-      var items = [];
-      while (i < lines.length && lines[i].match(/^[-*+]\s+(.+)$/)){
-        items.push(lines[i].replace(/^[-*+]\s+/, ''));
-        i++;
-      }
-      var lis = '';
-      for (var li=0; li<items.length; li++){
-        lis += liHtml(processInline(items[li], sk), sk);
-      }
-      html += ulHtml(lis, sk) + '\n';
-      continue;
+    // Horizontal rule: ---, ***, ___
+    if (/^\s*([-*_])\1{2,}\s*$/.test(line)){
+      html += hrHtml(sk) + '\n';
+      i++; continue;
     }
 
-    // Ordered list
-    var om = line.match(/^\d+\.\s+(.+)$/);
-    if (om){
-      var oitems = [];
-      while (i < lines.length && lines[i].match(/^\d+\.\s+(.+)$/)){
-        oitems.push(lines[i].replace(/^\d+\.\s+/, ''));
+    // List (ordered & unordered, with nesting support)
+    if (/^\s*([-*+]|\d+\.)\s+/.test(line)){
+      var items = [];
+      while (i < lines.length && /^\s*([-*+]|\d+\.)\s+/.test(lines[i])){
+        var raw = lines[i];
+        var indentLvl = raw.match(/^(\s*)/)[1].length;
+        var trimmed = raw.trim();
+        var isOrdered = /^\d+\.\s+/.test(trimmed);
+        var text = trimmed.replace(/^([-*+]|\d+\.)\s+/, '');
+        items.push({ indent: indentLvl, text: text, ordered: isOrdered });
         i++;
       }
-      var olis = '';
-      for (var oi=0; oi<oitems.length; oi++){
-        olis += liHtml(processInline(oitems[oi], sk), sk);
-      }
-      html += olHtml(olis, sk) + '\n';
+      html += buildNestedList(items, sk) + '\n';
       continue;
     }
 
@@ -734,8 +764,9 @@ function convertMarkdown(md, sk){
     var plines = [];
     while (i < lines.length && !blank(lines[i])
       && lines[i][0] !== '#' && lines[i].indexOf('```') !== 0
-      && lines[i][0] !== '>' && !lines[i].match(/^[-*+]\s+/)
-      && !lines[i].match(/^\d+\.\s+/)
+      && lines[i][0] !== '>' && !/^\s*[-*+]\s+/.test(lines[i])
+      && !/^\s*\d+\.\s+/.test(lines[i])
+      && !/^\s*([-*_])\1{2,}\s*$/.test(lines[i])
       && !/^\s*MATH_BLOCK_\d+_END\s*$/.test(lines[i])){
       plines.push(lines[i]);
       i++;
