@@ -870,7 +870,15 @@ function convertMarkdown(md, sk){
       i++;
     }
     if (plines.length){
-      html += pHtml(processInline(plines.join('<br>'), sk), sk) + '\n';
+      var ptext = '';
+      for (var pi=0; pi<plines.length; pi++){
+        var line = plines[pi];
+        var hasBr = / {2,}$/.test(line);
+        ptext += processInline(line.replace(/ {2,}$/, ''), sk);
+        if (hasBr) ptext += '<br>';
+        if (pi < plines.length-1) ptext += '\n';
+      }
+      html += pHtml(ptext, sk) + '\n';
     } else {
       // Skip unrecognized line
       i++;
