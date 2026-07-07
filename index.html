@@ -689,12 +689,17 @@ function convertMarkdown(md, sk){
       i++; continue;
     }
 
-    // Fenced code
-    var fm = line.match(/^```(\w*)$/);
+    // Fenced code (allow leading whitespace)
+    var fm = line.match(/^(\s*)```(\w*)\s*$/);
     if (fm){
-      var lang = fm[1], clines = [];
+      var indent = fm[1], lang = fm[2], clines = [];
       i++;
-      while (i < lines.length && lines[i].indexOf('```') !== 0){ clines.push(lines[i]); i++; }
+      while (i < lines.length && lines[i].trim().indexOf('```') !== 0){
+        var cline = lines[i];
+        if (indent && cline.indexOf(indent) === 0) cline = cline.substring(indent.length);
+        clines.push(cline);
+        i++;
+      }
       i++;
       html += preHtml(escapeHtml(clines.join('\n')), lang, sk) + '\n';
       continue;
@@ -763,7 +768,7 @@ function convertMarkdown(md, sk){
     // Paragraph
     var plines = [];
     while (i < lines.length && !blank(lines[i])
-      && lines[i][0] !== '#' && lines[i].indexOf('```') !== 0
+      && lines[i][0] !== '#' && !/^\s*```/.test(lines[i])
       && lines[i][0] !== '>' && !/^\s*[-*+]\s+/.test(lines[i])
       && !/^\s*\d+\.\s+/.test(lines[i])
       && !/^\s*([-*_])\1{2,}\s*$/.test(lines[i])
