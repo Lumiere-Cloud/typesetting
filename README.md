@@ -1,6 +1,6 @@
 # Markdown 公众号排版工具
 
-一个纯前端、零依赖的 Markdown 编辑器，专为微信公众号文章排版设计。支持实时预览、数学公式、流程图、多种视觉风格，一键复制格式化 HTML。
+一个纯前端、零构建的 Markdown 编辑器，专为微信公众号文章排版设计。支持实时预览、数学公式、流程图、多种视觉风格，一键复制格式化 HTML。
 
 ## 使用方式
 
@@ -20,7 +20,7 @@
     - 链接、图片
     - 分割线 `---`
 - **数学公式** — 基于 MathJax 3 渲染 LaTeX 公式（行内 `$...$` / 块级 `$$...$$`），SVG 输出，微信兼容
-- **流程图/图表** — 基于 Mermaid 渲染流程图、时序图、类图等（```mermaid）
+- **流程图/图表** — 基于 Mermaid 渲染流程图、时序图、类图等（```` `mermaid）
 - **一键复制** — 复制格式化 HTML 到剪贴板（4 层回退），可直接粘贴到微信公众号编辑器
 - **字数统计** — 实时显示中文字数
 - **实时预览** — 350ms 防抖，输入 Markdown 后立即渲染排版效果
@@ -38,18 +38,42 @@
 | 样式7 | 思想家 |
 | 样式8 | 极简白 |
 
+## 项目结构
+
+```
+index.html              — 入口页面，引用所有模块
+css/
+  styles.css            — 全局样式（布局、按钮、弹窗等）
+js/
+  styles.js             — 8 套预设主题的样式配置数据
+  customizer.js         — 自定义覆盖系统（localStorage 读写、样式合并）
+  math.js               — MathJax 初始化与 LaTeX 公式 SVG 渲染
+  mermaid.js            — Mermaid 初始化与流程图渲染
+  parser.js             — Markdown 解析器（块级 + 行内解析）
+  clipboard.js          — 剪贴板复制（4 层回退策略）
+  ui.js                 — UI 构建（自定义面板、渲染管道、防抖）
+  app.js                — 入口初始化（DOM 引用、事件绑定）
+```
+
+### 模块职责
+
+| 模块 | 职责 |
+|------|------|
+| `styles.js` | 定义 `STYLES` 和 `TABLE_STYLES` 配置对象，包含全部 8 套主题的 CSS 字符串 |
+| `customizer.js` | 管理用户自定义覆盖：`DEFAULT_OVERRIDES` 默认值、localStorage 持久化、`getStyle()` 样式合并 |
+| `math.js` | 加载 MathJax，提供行内/块级公式渲染，SVG 输出适配微信 |
+| `mermaid.js` | 初始化 Mermaid，提供流程图渲染，SVG 属性规范化 |
+| `parser.js` | 自研 Markdown 解析器，支持多级列表嵌套、表格、引用、代码块、数学公式占位替换 |
+| `clipboard.js` | 剪贴板写入，含 ClipboardItem API → copy 事件拦截 → Range 选中 → textarea 回退 |
+| `ui.js` | 自定义样式弹窗 UI 构建、渲染管线 `render()`、防抖 `debounceRender()` |
+| `app.js` | DOM 元素引用、事件绑定、示例内容填充、初始化调用 |
+
 ## 技术
 
 - 纯 HTML / CSS / JavaScript（ES5）
 - [MathJax 3](https://www.mathjax.org/) — LaTeX 公式渲染
 - [Mermaid](https://mermaid.js.org/) — 流程图/图表渲染
 - 无框架、无构建工具、无外部依赖（除 CDN 加载的 MathJax 和 Mermaid）
-
-## 项目结构
-
-```
-index.html    — 单页应用，所有 HTML/CSS/JS 集中在此文件
-```
 
 ## 后续开发规划
 
