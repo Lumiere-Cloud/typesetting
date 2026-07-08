@@ -97,7 +97,11 @@ function render(sk){
   }
 }
 
+function saveDraft(){
+  try { localStorage.setItem('mdContent', input.value); } catch(e) {}
+}
+
 function debounceRender(){
   clearTimeout(window._rd);
-  window._rd = setTimeout(function(){ render(styleSelect.value); }, 350);
+  window._rd = setTimeout(function(){ saveDraft(); render(styleSelect.value); }, 350);
 }
