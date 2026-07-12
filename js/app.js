@@ -38,6 +38,39 @@ document.getElementById('resetBtn').addEventListener('click', function(){
   render(styleSelect.value);
 });
 
+document.getElementById('saveBtn').addEventListener('click', function(){
+  if (!input.value.trim()) { alert('\u7F16\u8F91\u5668\u5185\u5BB9\u4E3A\u7A7A\uFF0C\u65E0\u6CD5\u4FDD\u5B58'); return; }
+  addVersion(input.value);
+  showSaveEffect();
+});
+
+var versionModal = document.getElementById('versionModal');
+document.getElementById('historyBtn').addEventListener('click', function(){
+  refreshVersionList();
+  versionModal.classList.add('show');
+});
+document.getElementById('closeVersionModal').addEventListener('click', function(){ versionModal.classList.remove('show'); });
+versionModal.addEventListener('click', function(e){
+  if (e.target === versionModal) versionModal.classList.remove('show');
+  var restoreBtn = e.target.closest('.btn-version-restore');
+  if (restoreBtn) {
+    var id = parseInt(restoreBtn.getAttribute('data-id'), 10);
+    var content = restoreVersion(id);
+    if (content !== null) {
+      if (!confirm('\u786E\u8BA4\u6062\u590D\u8BE5\u7248\u672C\uFF1F\u5F53\u524D\u7F16\u8F91\u5185\u5BB9\u5C06\u4E22\u5931\uFF0C\u8BF7\u5148\u4FDD\u5B58\u3002')) return;
+      input.value = content;
+      render(styleSelect.value);
+      versionModal.classList.remove('show');
+    }
+  }
+  var delBtn = e.target.closest('.btn-version-delete');
+  if (delBtn) {
+    var id = parseInt(delBtn.getAttribute('data-id'), 10);
+    deleteVersion(id);
+    refreshVersionList();
+  }
+});
+
 var modal = document.getElementById('customModal');
 document.getElementById('customBtn').addEventListener('click', function(){
   var inputs = modal.querySelectorAll('input');
