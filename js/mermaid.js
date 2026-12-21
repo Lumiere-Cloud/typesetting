@@ -26,15 +26,25 @@ try {
 function normalizeMermaidSvg(svgEl){
   if (!svgEl) return;
   svgEl.setAttribute('xmlns', 'http://www.w3.org/2000/svg');
-  var vb = svgEl.getAttribute('viewBox');
-  if (vb){ svgEl.removeAttribute('viewBox'); svgEl.setAttribute('viewbox', vb); }
+  var vb = svgEl.getAttribute('viewBox') || svgEl.getAttribute('viewbox');
+  if (vb){
+    svgEl.removeAttribute('viewbox');
+    svgEl.setAttribute('viewBox', vb);
+  }
   var w = svgEl.getAttribute('width');
   var h = svgEl.getAttribute('height');
   if (w) svgEl.removeAttribute('width');
   if (h) svgEl.removeAttribute('height');
   var st = svgEl.getAttribute('style') || '';
   if (st.indexOf('background') === -1) st = 'background-color:transparent;' + st;
-  st = 'max-width:100%;width:100%;' + st;
+  if (vb){
+    if (!/(^|;)\s*height\s*:/.test(st)) st = 'height:auto;' + st;
+    if (!/(^|;)\s*width\s*:/.test(st)) st = 'width:100%;' + st;
+    if (!/(^|;)\s*max-width\s*:/.test(st)) st = 'max-width:100%;' + st;
+  } else {
+    if (w && !/(^|;)\s*width\s*:/.test(st)) st += (st ? ';' : '') + 'width:' + (/^\d+(\.\d+)?$/.test(w) ? w + 'px' : w);
+    if (h && !/(^|;)\s*height\s*:/.test(st)) st += (st ? ';' : '') + 'height:' + (/^\d+(\.\d+)?$/.test(h) ? h + 'px' : h);
+  }
   svgEl.setAttribute('style', st);
   svgEl.removeAttribute('xmlns:xlink');
 
@@ -48,6 +58,10 @@ function normalizeMermaidSvg(svgEl){
       var sel = m[1].trim();
       var decl = m[2].trim();
       try {
+        if (svgEl.matches && svgEl.matches(sel)){
+          var rootCur = svgEl.getAttribute('style') || '';
+          svgEl.setAttribute('style', rootCur + (rootCur ? ';' : '') + decl);
+        }
         var els = svgEl.querySelectorAll(sel);
         for (var e=0; e<els.length; e++){
           var cur = els[e].getAttribute('style') || '';
