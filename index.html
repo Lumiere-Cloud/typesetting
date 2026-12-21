@@ -4,8 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width,initial-scale=1.0">
 <title>Markdown 转微信公众号排版工具</title>
-<script>window.MathJax={loader:{load:['input/tex','output/svg']},tex:{packages:{'[+]':['ams']}},svg:{fontCache:'none'},options:{enableMenu:false}}</script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
 <link rel="stylesheet" href="css/styles.css">
 </head>
@@ -44,6 +42,7 @@
         <button class="active" data-tab="preview">预览</button>
         <button data-tab="source">HTML 源码</button>
       </div>
+      <div id="mathStatus" class="math-status" style="display:none"></div>
       <div id="preview" class="tab-content"></div>
       <textarea id="htmlOutput" class="tab-content" style="display:none" readonly spellcheck="false" placeholder="HTML 源码..."></textarea>
     </div>

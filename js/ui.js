@@ -70,6 +70,30 @@ function bindCustomControls(){
   }
 }
 
+function updateMathStatus(hasMath){
+  var el = document.getElementById('mathStatus');
+  if (!el) return;
+  if (!hasMath || mathjaxState === 'ready'){
+    el.style.display = 'none';
+    el.className = 'math-status';
+    el.innerHTML = '';
+    return;
+  }
+  el.style.display = 'flex';
+  if (mathjaxState === 'error'){
+    el.className = 'math-status error';
+    el.innerHTML = '<span>MathJax \u52A0\u8F7D\u5931\u8D25\uFF08\u516C\u5F0F\u5DF2\u964D\u7EA7\u4E3A\u6E90\u7801\u663E\u793A\uFF0C\u8BF7\u68C0\u67E5\u7F51\u7EDC\uFF09</span><button type="button" class="math-retry-btn" id="retryMathBtn">\u91CD\u8BD5\u52A0\u8F7D</button>';
+    var btn = document.getElementById('retryMathBtn');
+    if (btn) btn.addEventListener('click', function(){
+      pendingRender = function(){ render(styleSelect.value); };
+      retryMathJax();
+    });
+  } else {
+    el.className = 'math-status';
+    el.innerHTML = '<span>MathJax \u516C\u5F0F\u5F15\u64CE\u52A0\u8F7D\u4E2D\uFF0C\u6B63\u6587\u5DF2\u5148\u6E32\u67D3\u2026</span>';
+  }
+}
+
 function render(sk){
   var md = input.value;
   wordCount.textContent = (md.replace(/\s/g,'').length) + ' \u5B57';
@@ -79,21 +103,28 @@ function render(sk){
   } catch(e){
     preview.innerHTML = '<div style="padding:40px;color:red">\u89E3\u6790\u9519\u8BEF: '+escapeHtml(e.message)+'</div>';
     htmlOutput.value = '';
+    updateMathStatus(false);
     return;
   }
 
-  function finish(){
+  var hasMath = mathInlineArr.length > 0 || mathBlockArr.length > 0;
+  updateMathStatus(hasMath);
+
+  try {
     var finalHtml = wrapContainer(replaceMath(body, sk), sk);
     preview.innerHTML = finalHtml;
     htmlOutput.value = finalHtml;
     if (mermaidArr.length > 0 && mermaidReady) renderMermaidDiagrams();
+  } catch(e){
+    preview.innerHTML = '<div style="padding:40px;color:red">\u6E32\u67D3\u9519\u8BEF: '+escapeHtml(e.message)+'</div>';
+    htmlOutput.value = '';
+    return;
   }
 
-  if (!mathjaxReady){
-    pendingRender = finish;
-    preview.innerHTML = '<div style="padding:40px;text-align:center;color:#999">MathJax \u52A0\u8F7D\u4E2D\u2026</div>';
+  if (hasMath && !mathjaxReady){
+    pendingRender = function(){ render(styleSelect.value); };
   } else {
-    finish();
+    pendingRender = null;
   }
 }
 

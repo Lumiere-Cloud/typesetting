@@ -1,5 +1,7 @@
 var mermaidArr = [];
 var mermaidReady = false;
+var mermaidRenderSeq = 0;
+var mermaidIdCounter = 0;
 
 try {
   if (typeof mermaid !== 'undefined') {
@@ -59,8 +61,10 @@ function normalizeMermaidSvg(svgEl){
 function renderMermaidDiagrams(){
   var wrappers = preview.querySelectorAll('.mermaid-wrapper');
   if (!wrappers.length) return;
+  var seq = ++mermaidRenderSeq;
   var total = wrappers.length, done = 0;
   function onDone(){
+    if (seq !== mermaidRenderSeq) return;
     done++;
     if (done >= total) htmlOutput.value = preview.innerHTML;
   }
@@ -68,11 +72,13 @@ function renderMermaidDiagrams(){
     (function(w, idx){
       var src = mermaidArr[idx];
       if (!src){ onDone(); return; }
-      mermaid.render('mmd-'+idx, src).then(function(r){
+      mermaid.render('mmd-'+(++mermaidIdCounter), src).then(function(r){
+        if (seq !== mermaidRenderSeq) return;
         w.innerHTML = r.svg;
         normalizeMermaidSvg(w.querySelector('svg'));
         onDone();
       })['catch'](function(){
+        if (seq !== mermaidRenderSeq) return;
         w.innerHTML = '<div style="color:red;text-align:center;padding:20px;font-size:14px">[Mermaid \u6E32\u67D3\u9519\u8BEF\uFF0C\u5DF2\u663E\u793A\u6E90\u7801]</div>' + w.innerHTML;
         onDone();
       });
