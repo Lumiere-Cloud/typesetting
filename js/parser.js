@@ -14,9 +14,9 @@ function headingHtml(level, text, sk){
   var hid = 'h'+level;
   var contentExtra = '';
   var suffixExtra = '';
-  if ((sk === 'style3' || sk === 'style6') && level === 2){
+  if (level === 2 && s.h2ContentStyle){
     contentExtra = ' style="'+s.h2ContentStyle+'"';
-    suffixExtra = s.h2SuffixExtra;
+    if (s.h2SuffixExtra) suffixExtra = s.h2SuffixExtra;
   }
   var contentSty = '';
   if (s.contentStyle && !contentExtra) contentSty = ' style="'+s.contentStyle+'"';
